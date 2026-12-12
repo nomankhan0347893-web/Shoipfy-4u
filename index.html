@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalog Desk — Shopify Listing Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Brand Palette — 60-30-10 System */
+      --slate: #2c3540;
+      --slate-deep: #1e252d;
+      --slate-ink: #1a2129;
+      --slate-muted: #526173;
+      --slate-subtle: #6e7f91;
+
+      --ice: #dce7f0;
+      --ice-soft: #eaf1f7;
+      --ice-tint: #f4f8fb;
+      --ice-border: #c1d1e0;
+      --ice-border-strong: #9fb4c8;
+
+      --signal: #ffd21f;
+      --signal-hover: #f2c30c;
+      --signal-active: #dfb100;
+      --signal-soft: #fff8d6;
+      --signal-ink: #6e5200;
+
+      /* Functional Semantics */
+      --surface: #ffffff;
+      --success: #067647;
+      --success-bg: #ecfdf3;
+      --success-border: #abefc6;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --danger-border: #fecdca;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+
+      /* Spatial & Elevation Tokens */
+      --radius-xs: 4px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(30, 37, 45, 0.06);
+      --shadow-md: 0 4px 12px rgba(30, 37, 45, 0.08), 0 1px 3px rgba(30, 37, 45, 0.05);
+      --shadow-lg: 0 14px 32px rgba(30, 37, 45, 0.16);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--ice);
+      color: var(--slate);
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* =========================================================
+       TOP APPLICATION BAR
+       ========================================================= */
+    .topbar {
+      background-color: var(--slate);
+      color: #ffffff;
+      border-bottom: 3px solid var(--signal);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin-inline: auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background-color: var(--signal);
+      color: var(--slate-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ice);
+      opacity: 0.82;
+    }
+
+    .topbar-nav {
+      display: inline-flex;
+      background-color: var(--slate-deep);
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(220, 231, 240, 0.14);
+      gap: 0.25rem;
+    }
+
+    .nav-tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ice);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 0.4375rem 0.875rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      background-color: rgba(220, 231, 240, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-tab[aria-selected="true"] {
+      background-color: var(--signal);
+      color: var(--slate-ink);
+      font-weight: 600;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4375rem;
+      padding: 0.3125rem 0.6875rem;
+      border-radius: 999px;
+      background-color: var(--slate-deep);
+      border: 1px solid rgba(220, 231, 240, 0.18);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ice);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--signal);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       MAIN WORKSPACE
+       ========================================================= */
+    .workspace {
+      max-width: 1280px;
+      margin-inline: auto;
+      padding: 1.5rem 1.5rem 3.5rem;
+    }
+
+    .workspace-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-block-end: 1.25rem;
+    }
+
+    .workspace-title {
+      margin: 0;
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--slate-ink);
+    }
+
+    .workspace-subtitle {
+      margin: 0.25rem 0 0;
+      font-size: 0.875rem;
+      color: var(--slate-muted);
+    }
+
+    .store-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4375rem 0.75rem;
+      background-color: var(--surface);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--slate);
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+    }
+
+    .store-chip:hover {
+      border-color: var(--slate);
+    }
+
+    /* 2-Column Asymmetric SaaS Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .col-main,
+    .col-side {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .col-side {
+      position: sticky;
+      top: 5.25rem;
+    }
+
+    @media (max-width: 980px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .col-side {
+        position: static;
+      }
+    }
+
+    /* Panels / Cards */
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 1rem 1.375rem;
+      border-bottom: 1px solid var(--ice-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-heading-group {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .panel-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background-color: var(--ice-soft);
+      color: var(--slate);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--slate-ink);
+    }
+
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.1875rem 0.5625rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background-color: var(--ice-soft);
+      color: var(--slate-muted);
+      border: 1px solid var(--ice-border);
+    }
+
+    .panel-badge.is-ready {
+      background-color: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .panel-badge.is-edited {
+      background-color: var(--signal-soft);
+      color: var(--signal-ink);
+      border-color: #f3d76b;
+    }
+
+    .panel-badge.is-running {
+      background-color: var(--info-bg);
+      color: var(--info);
+      border-color: var(--info-border);
+    }
+
+    .panel-body {
+      padding: 1.375rem;
+    }
+
+    /* =========================================================
+       FORMS & CONTROLS
+       ========================================================= */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .field:last-child {
+      margin-block-end: 0;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .field-row .field {
+      margin-block-end: 0;
+    }
+
+    @media (max-width: 560px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label,
+    legend {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--slate-ink);
+    }
+
+    .req-mark {
+      color: var(--danger);
+      margin-inline-start: 0.125rem;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--slate-muted);
+      line-height: 1.45;
+    }
+
+    .mono-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--slate-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: max(1rem, 0.9375rem);
+      color: var(--slate-ink);
+      background-color: var(--surface);
+      border: 1px solid #96abbf;
+      border-radius: var(--radius-md);
+      padding: 0.625rem 0.75rem;
+      min-height: 44px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    @media (pointer: coarse) {
+      input[type="text"],
+      input[type="url"],
+      select,
+      textarea {
+        min-height: 48px;
+      }
+    }
+
+    input[type="url"],
+    .code-textarea {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 112px;
+      line-height: 1.55;
+    }
+
+    input:hover:not(:disabled),
+    select:hover:not(:disabled),
+    textarea:hover:not(:disabled) {
+      border-color: var(--slate);
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--slate);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--signal);
+    }
+
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 0.8125rem;
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    /* Brand preview chip inline */
+    .tm-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.125rem 0.5rem;
+      border-radius: var(--radius-xs);
+      background-color: var(--signal-soft);
+      border: 1px solid #efd569;
+      color: var(--signal-ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    /* Segmented Radio Group */
+    fieldset.radio-group {
+      border: 0;
+      margin: 0 0 1.25rem;
+      padding: 0;
+    }
+
+    fieldset.radio-group legend {
+      margin-block-end: 0.5rem;
+      padding: 0;
+    }
+
+    .segmented-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .segmented-option {
+      position: relative;
+    }
+
+    .segmented-option input[type="radio"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .segmented-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #96abbf;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      color: var(--slate);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .segmented-option label:hover {
+      background-color: var(--ice-tint);
+      border-color: var(--slate);
+    }
+
+    .segmented-option input[type="radio"]:checked + label {
+      background-color: var(--slate);
+      border-color: var(--slate);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .segmented-option input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--slate);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--signal);
+    }
+
+    /* =========================================================
+       AI-GENERATED CONTENT REVIEW PANEL
+       ========================================================= */
+    .ai-empty-banner {
+      background-color: var(--ice-tint);
+      border: 1px dashed var(--ice-border-strong);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.125rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-block-end: 1.125rem;
+    }
+
+    .ai-empty-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background-color: var(--slate);
+      color: var(--signal);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ai-empty-banner h3 {
+      margin: 0 0 0.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--slate-ink);
+    }
+
+    .ai-empty-banner p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--slate-muted);
+      line-height: 1.5;
+    }
+
+    .ai-editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-block-end: 0.5rem;
+    }
+
+    .mini-tabs {
+      display: inline-flex;
+      background-color: var(--ice-soft);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-sm);
+      padding: 0.1875rem;
+      gap: 0.1875rem;
+    }
+
+    .mini-tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--slate-muted);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3125rem 0.625rem;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+    }
+
+    .mini-tab[aria-selected="true"] {
+      background-color: var(--surface);
+      color: var(--slate-ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rendered-html-box {
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      background-color: var(--ice-tint);
+      padding: 1rem 1.125rem;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--slate-ink);
+      min-height: 132px;
+    }
+
+    .rendered-html-box h3,
+    .rendered-html-box h4 {
+      margin: 0.875rem 0 0.375rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--slate-ink);
+    }
+
+    .rendered-html-box p {
+      margin: 0 0 0.625rem;
+    }
+
+    .rendered-html-box ul {
+      margin: 0 0 0.625rem;
+      padding-inline-start: 1.25rem;
+    }
+
+    .rendered-html-box li {
+      margin-block-end: 0.25rem;
+    }
+
+    .rendered-empty-text {
+      color: var(--slate-subtle);
+      font-style: italic;
+      margin: 0;
+    }
+
+    /* =========================================================
+       MEDIA GALLERY & SEQUENCING
+       ========================================================= */
+    .sequence-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.625rem 0.875rem;
+      background-color: var(--ice-tint);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      margin-block-end: 1rem;
+      font-size: 0.75rem;
+      color: var(--slate-muted);
+    }
+
+    .sequence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3125rem;
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--radius-xs);
+      background-color: var(--surface);
+      border: 1px solid var(--ice-border);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--slate);
+    }
+
+    .sequence-pill.is-hero {
+      background-color: var(--signal);
+      border-color: #d9b00b;
+      color: var(--slate-ink);
+      font-weight: 600;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 1rem;
+    }
+
+    .media-card {
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .media-card:hover {
+      border-color: var(--ice-border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .media-card.is-hero-card {
+      border-color: var(--slate);
+    }
+
+    .media-thumb-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background-color: var(--ice-soft);
+      border-bottom: 1px solid var(--ice-soft);
+      overflow: hidden;
+    }
+
+    .media-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-badge {
+      position: absolute;
+      top: 0.5rem;
+      left: 0.5rem;
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--radius-xs);
+      background-color: rgba(44, 53, 64, 0.92);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+    }
+
+    .media-badge.is-primary {
+      background-color: var(--signal);
+      color: var(--slate-ink);
+      font-weight: 700;
+    }
+
+    .media-controls {
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .media-controls select,
+    .media-controls input {
+      min-height: 36px;
+      padding: 0.375rem 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .media-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-block-start: auto;
+      padding-block-start: 0.25rem;
+    }
+
+    /* =========================================================
+       PRICING & REGIONAL SIZING
+       ========================================================= */
+    .input-prefix-wrap {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .input-prefix {
+      display: grid;
+      place-items: center;
+      padding-inline: 0.75rem;
+      background-color: var(--ice-soft);
+      border: 1px solid #96abbf;
+      border-inline-end: 0;
+      border-radius: var(--radius-md) 0 0 var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--slate-muted);
+      font-weight: 600;
+    }
+
+    .input-prefix-wrap input {
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .size-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 0.375rem;
+      margin-block-start: 0.25rem;
+    }
+
+    .size-pill-btn {
+      appearance: none;
+      border: 1px solid var(--ice-border-strong);
+      background-color: var(--surface);
+      color: var(--slate);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      min-height: 36px;
+      padding: 0.25rem 0.375rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .size-pill-btn:hover {
+      background-color: var(--ice-soft);
+      border-color: var(--slate);
+    }
+
+    .size-pill-btn[aria-pressed="true"] {
+      background-color: var(--slate);
+      border-color: var(--slate);
+      color: var(--signal);
+      font-weight: 600;
+    }
+
+    .size-matrix {
+      margin-block-start: 1rem;
+      background-color: var(--ice-tint);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      padding: 0.875rem;
+    }
+
+    .size-matrix-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-block-end: 0.625rem;
+    }
+
+    .size-matrix-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-muted);
+    }
+
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .size-cell {
+      background-color: var(--surface);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.25rem;
+      text-align: center;
+    }
+
+    .size-region {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--slate-subtle);
+      margin-block-end: 0.125rem;
+    }
+
+    .size-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--slate-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       MINI STOREFRONT PREVIEW & FULL PREVIEW VIEW
+       ========================================================= */
+    .preview-card-mini {
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--surface);
+    }
+
+    .preview-hero-stage {
+      aspect-ratio: 16 / 10;
+      background-color: var(--ice-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-thumbs {
+      display: flex;
+      gap: 0.375rem;
+      padding: 0.5rem 0.75rem;
+      background-color: var(--ice-tint);
+      border-bottom: 1px solid var(--ice-soft);
+      overflow-x: auto;
+    }
+
+    .preview-thumb-btn {
+      width: 44px;
+      height: 34px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .preview-thumb-btn.is-active {
+      border-color: var(--slate);
+    }
+
+    .preview-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-info {
+      padding: 0.875rem;
+    }
+
+    .preview-vendor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      color: var(--slate-muted);
+      margin-block-end: 0.25rem;
+    }
+
+    .preview-product-title {
+      margin: 0 0 0.375rem;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--slate-ink);
+      line-height: 1.35;
+    }
+
+    .preview-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-block-end: 0.625rem;
+    }
+
+    .preview-price {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--slate-ink);
+    }
+
+    .preview-size-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.125rem 0.4375rem;
+      border-radius: var(--radius-xs);
+      background-color: var(--ice-soft);
+      color: var(--slate);
+    }
+
+    .preview-desc-snippet {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--slate-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Full Storefront Preview View */
+    .storefront-view[hidden],
+    .editor-view[hidden] {
+      display: none;
+    }
+
+    .storefront-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .storefront-browser-bar {
+      background-color: var(--ice-soft);
+      border-bottom: 1px solid var(--ice-border);
+      padding: 0.625rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .browser-url {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--slate-muted);
+      background-color: var(--surface);
+      border: 1px solid var(--ice-border);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .storefront-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 2.25rem;
+      padding: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .storefront-grid {
+        grid-template-columns: 1fr;
+        padding: 1.25rem;
+      }
+    }
+
+    .sf-main-image-wrap {
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--ice-tint);
+      border: 1px solid var(--ice-border);
+    }
+
+    .sf-main-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sf-thumb-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 0.625rem;
+      margin-block-start: 0.75rem;
+    }
+
+    .sf-thumb-btn {
+      padding: 0;
+      aspect-ratio: 4 / 3;
+      border: 2px solid var(--ice-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--surface);
+    }
+
+    .sf-thumb-btn.is-active {
+      border-color: var(--slate);
+      box-shadow: 0 0 0 2px var(--signal);
+    }
+
+    .sf-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sf-kicker {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-muted);
+      margin: 0 0 0.5rem;
+    }
+
+    .sf-title {
+      margin: 0 0 0.75rem;
+      font-size: 1.625rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--slate-ink);
+      line-height: 1.25;
+    }
+
+    .sf-price {
+      font-family: var(--font-mono);
+      font-size: 1.375rem;
+      font-weight: 600;
+      color: var(--slate-ink);
+      margin: 0 0 1.25rem;
+    }
+
+    .sf-variant-box {
+      padding: 0.875rem 1rem;
+      background-color: var(--ice-tint);
+      border: 1px solid var(--ice-border);
+      border-radius: var(--radius-md);
+      margin-block-end: 1.25rem;
+    }
+
+    .sf-variant-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--slate-muted);
+      margin-block-end: 0.375rem;
+    }
+
+    .sf-variant-value {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--slate-ink);
+    }
+
+    .sf-description {
+      border-top: 1px solid var(--ice-soft);
+      padding-block-start: 1.25rem;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: var(--slate);
+    }
+
+    .sf-description h3,
+    .sf-description h4 {
+      margin: 1rem 0 0.375rem;
+      font-size: 0.9375rem;
+      color: var(--slate-ink);
+    }
+
+    /* =========================================================
+       PUBLISHING PANEL, CHECKLIST & PIPELINE TRACKER
+       ========================================================= */
+    .checklist {
+      list-style: none;
+      margin: 0 0 1rem;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4375rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--slate-muted);
+      padding: 0.375rem 0.5rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--ice-tint);
+      border: 1px solid var(--ice-soft);
+    }
+
+    .checklist-item.is-ok {
+      color: var(--success);
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .checklist-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+      flex-shrink: 0;
+    }
+
+    .pipeline-tracker {
+      display: none;
+      margin-block-start: 1rem;
+      padding: 0.875rem;
+      border-radius: var(--radius-md);
+      background-color: var(--ice-tint);
+      border: 1px solid var(--ice-border);
+    }
+
+    .pipeline-tracker.is-visible {
+      display: block;
+    }
+
+    .pipeline-step {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-size: 0.8125rem;
+      color: var(--slate-muted);
+      padding-block: 0.25rem;
+    }
+
+    .pipeline-step.is-active {
+      color: var(--slate-ink);
+      font-weight: 600;
+    }
+
+    .pipeline-step.is-done {
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font: inherit;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      min-height: 40px;
+      padding: 0.5rem 0.875rem;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: var(--signal);
+      color: var(--slate-ink);
+      border-color: #d9b00b;
+      font-size: 0.9375rem;
+      min-height: 48px;
+      box-shadow: 0 1px 2px rgba(44, 53, 64, 0.12);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--signal-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background-color: var(--signal-active);
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: var(--ice-tint);
+      color: var(--slate);
+      border-color: var(--ice-border);
+      font-size: 0.8125rem;
+      min-height: 36px;
+      padding: 0.375rem 0.75rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--ice);
+      border-color: var(--slate);
+    }
+
+    .btn-dark {
+      background-color: var(--slate);
+      color: #ffffff;
+      font-size: 0.8125rem;
+      min-height: 36px;
+      padding: 0.375rem 0.75rem;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background-color: var(--slate-deep);
+    }
+
+    .btn-xs {
+      min-height: 30px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.72rem;
+      border-radius: var(--radius-xs);
+    }
+
+    .btn-ghost-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: transparent;
+      min-height: 30px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.72rem;
+    }
+
+    .btn-ghost-danger:hover {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    /* Status Card */
+    .status-region {
+      margin-block-start: 1rem;
+    }
+
+    .status-card {
+      border-radius: var(--radius-md);
+      padding: 0.875rem 1rem;
+      font-size: 0.8125rem;
+      border: 1px solid var(--ice-border);
+      background-color: var(--ice-tint);
+      color: var(--slate);
+    }
+
+    .status-card.is-success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: #054f31;
+    }
+
+    .status-card.is-error {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #7a271a;
+    }
+
+    .status-title {
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    .status-detail {
+      margin: 0;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-block-start: 0.75rem;
+    }
+
+    /* Recent published list */
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.625rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--ice-tint);
+      border: 1px solid var(--ice-soft);
+      font-size: 0.78rem;
+    }
+
+    .history-title {
+      font-weight: 600;
+      color: var(--slate-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--slate-subtle);
+    }
+
+    /* Endpoint Details */
+    details.endpoint-details {
+      border-top: 1px solid var(--ice-soft);
+      margin-block-start: 1rem;
+      padding-block-start: 0.875rem;
+    }
+
+    details.endpoint-details summary {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--slate-muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.25rem 0;
+    }
+
+    details.endpoint-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .endpoint-body {
+      margin-block-start: 0.75rem;
+    }
+
+    /* Toast Notifications */
+    .toast-stack {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 360px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background-color: var(--slate);
+      color: #ffffff;
+      border-left: 4px solid var(--signal);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      animation: toastIn 0.2s ease-out;
+    }
+
+    .toast.is-success {
+      border-left-color: #22c55e;
+    }
+
+    .toast.is-error {
+      border-left-color: #ef4444;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(44, 53, 64, 0.25);
+      border-top-color: var(--slate-ink);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner,
+      .toast {
+        animation: none;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">CD</div>
+        <div class="brand-text">
+          <h1>Catalog Desk</h1>
+          <span>Shopify Listing Studio</span>
+        </div>
+      </div>
+
+      <div class="topbar-nav" role="tablist" aria-label="Workspace view">
+        <button type="button" class="nav-tab" id="tab-editor" role="tab" aria-selected="true" aria-controls="panel-editor">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Listing Editor
+        </button>
+        <button type="button" class="nav-tab" id="tab-preview" role="tab" aria-selected="false" aria-controls="panel-preview">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Storefront Preview
+        </button>
+      </div>
+
+      <div class="topbar-meta">
+        <div class="status-pill" title="Connected n8n Cloud production webhook">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>n8n Cloud &middot; Live</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="workspace-header">
+      <div>
+        <h2 class="workspace-title" id="form-heading">Create Product Listing</h2>
+        <p class="workspace-subtitle">Input rough notes and labeled photos. n8n Cloud orchestrates Gemini copy, deterministic sizing, trademarking, and Shopify publishing.</p>
+      </div>
+      <a class="store-chip" href="https://admin.shopify.com/store/test-automation-store-4b/products" target="_blank" rel="noopener noreferrer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        test-automation-store-4b.myshopify.com
+      </a>
+    </div>
+
+    <!-- =========================================================
+         VIEW 1: LISTING EDITOR
+         ========================================================= -->
+    <div id="panel-editor" class="editor-view" role="tabpanel" aria-labelledby="tab-editor">
+      <form id="listingForm" method="POST" action="https://n8n.srv1037863.hstgr.cloud/webhook/shopify-listing-v2" aria-labelledby="form-heading" novalidate>
+        <div class="dashboard-grid">
+          <!-- LEFT COLUMN -->
+          <div class="col-main">
+            <!-- 1. PRODUCT DETAILS -->
+            <section class="panel" aria-labelledby="section-details">
+              <div class="panel-header">
+                <div class="panel-heading-group">
+                  <div class="panel-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                  </div>
+                  <h3 class="panel-title" id="section-details">Product Details</h3>
+                </div>
+                <span class="tm-chip" id="brandTmPreview">Nike&trade;</span>
+              </div>
+              <div class="panel-body">
+                <div class="field">
+                  <div class="field-header">
+                    <label for="brandName">Brand name <span class="req-mark" aria-hidden="true">*</span></label>
+                    <span class="mono-meta">Trademark (&trade;) injected in Branch 3B</span>
+                  </div>
+                  <input
+                    type="text"
+                    id="brandName"
+                    name="brand"
+                    value="Nike"
+                    required
+                    autocomplete="organization"
+                    data-error="brand-error"
+                    enterkeyhint="next"
+                  >
+                  <div id="brand-error" class="error-msg">Error: Enter a brand name before publishing.</div>
+                </div>
+
+                <fieldset class="radio-group">
+                  <legend>Product category <span class="req-mark" aria-hidden="true">*</span></legend>
+                  <div class="segmented-options">
+                    <div class="segmented-option">
+                      <input type="radio" id="cat-footwear" name="category" value="Footwear" checked>
+                      <label for="cat-footwear">Footwear</label>
+                    </div>
+                    <div class="segmented-option">
+                      <input type="radio" id="cat-clothing" name="category" value="Clothing">
+                      <label for="cat-clothing">Clothing</label>
+                    </div>
+                    <div class="segmented-option">
+                      <input type="radio" id="cat-accessories" name="category" value="Accessories">
+                      <label for="cat-accessories">Accessories</label>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="roughDescription">Rough product notes <span class="req-mark" aria-hidden="true">*</span></label>
+                    <span class="mono-meta" id="notesCounter">0 chars</span>
+                  </div>
+                  <span id="desc-hint" class="hint">List materials, colorway, fit, cushioning, and intended use. Sent to Google Gemini in n8n to generate the storefront title and HTML description.</span>
+                  <textarea
+                    id="roughDescription"
+                    name="roughDescription"
+                    required
+                    minlength="10"
+                    aria-describedby="desc-hint"
+                    data-error="desc-error"
+                  >Lightweight breathable flyknit upper, black and white colorway with reflective accents. Zoom Air responsive foam midsole, waffle rubber outsole for traction. Daily road running shoe, comfortable padded collar.</textarea>
+                  <div id="desc-error" class="error-msg">Error: Provide at least 10 characters of rough product notes.</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. AI-GENERATED CONTENT (GEMINI VIA N8N) -->
+            <section class="panel" aria-labelledby="section-ai">
+              <div class="panel-header">
+                <div class="panel-heading-group">
+                  <div class="panel-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                  </div>
+                  <h3 class="panel-title" id="section-ai">AI-Generated Content</h3>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span class="panel-badge" id="aiStateBadge">Awaiting n8n run</span>
+                  <button type="button" class="btn btn-secondary btn-xs" id="resetAiBtn" hidden>Reset to n8n output</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="ai-empty-banner" id="aiWaitingBanner">
+                  <div class="ai-empty-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                  </div>
+                  <div>
+                    <h3>Generated by Google Gemini via n8n Cloud</h3>
+                    <p>When you submit to n8n, the actual Gemini-generated title (with deterministic &trade; trademark) and formatted HTML description returned by the workflow appear here so you can inspect or manually edit them.</p>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="aiTitleInput">Generated product title</label>
+                    <span class="mono-meta" id="aiTitleMeta">Populated from n8n response</span>
+                  </div>
+                  <input
+                    type="text"
+                    id="aiTitleInput"
+                    name="customTitle"
+                    placeholder="Returned by n8n Gemini Title branch (or type to override)"
+                  >
+                </div>
+
+                <div class="field">
+                  <div class="ai-editor-toolbar">
+                    <label for="aiBodyInput">Generated product description (HTML)</label>
+                    <div class="mini-tabs" role="tablist" aria-label="Description view mode">
+                      <button type="button" class="mini-tab" id="descTabVisual" role="tab" aria-selected="true">Rendered View</button>
+                      <button type="button" class="mini-tab" id="descTabHtml" role="tab" aria-selected="false">Edit HTML</button>
+                    </div>
+                  </div>
+
+                  <div id="aiBodyVisual" class="rendered-html-box" aria-live="polite">
+                    <p class="rendered-empty-text">No n8n output received yet. Publish to n8n Cloud to populate the real Gemini HTML description here.</p>
+                  </div>
+
+                  <textarea
+                    id="aiBodyInput"
+                    name="customBodyHtml"
+                    class="code-textarea"
+                    rows="8"
+                    placeholder="Returned HTML description from n8n will appear here for manual editing..."
+                    hidden
+                  ></textarea>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. PRODUCT MEDIA GALLERY -->
+            <section class="panel" aria-labelledby="section-media">
+              <div class="panel-header">
+                <div class="panel-heading-group">
+                  <div class="panel-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                  </div>
+                  <h3 class="panel-title" id="section-media">Product Media &amp; Ordering</h3>
+                </div>
+                <button type="button" class="btn btn-secondary" id="addPhotoBtn">+ Add photo URL</button>
+              </div>
+              <div class="panel-body">
+                <div class="sequence-bar" id="sequenceBar" aria-label="Deterministic Shopify image sequence"></div>
+                <div class="media-grid" id="mediaList"></div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT STICKY COLUMN -->
+          <aside class="col-side">
+            <!-- 4. PRICING & REGIONAL SIZING -->
+            <section class="panel" aria-labelledby="section-sizing">
+              <div class="panel-header">
+                <div class="panel-heading-group">
+                  <div class="panel-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  </div>
+                  <h3 class="panel-title" id="section-sizing">Pricing &amp; Regional Sizing</h3>
+                </div>
+                <span class="panel-badge">Fixed lookup</span>
+              </div>
+              <div class="panel-body">
+                <div class="field">
+                  <div class="field-header">
+                    <label for="price">Retail price (USD) <span class="req-mark" aria-hidden="true">*</span></label>
+                    <span class="mono-meta" id="priceFormatted">$139.99 USD</span>
+                  </div>
+                  <div class="input-prefix-wrap">
+                    <span class="input-prefix" aria-hidden="true">$</span>
+                    <input
+                      type="text"
+                      id="price"
+                      name="price"
+                      value="139.99"
+                      inputmode="decimal"
+                      pattern="^\d+(\.\d{1,2})?$"
+                      required
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      data-error="price-error"
+                      enterkeyhint="next"
+                    >
+                  </div>
+                  <div id="price-error" class="error-msg">Error: Enter a valid price (e.g. 139.99).</div>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="baseSize">Base size <span class="req-mark" aria-hidden="true">*</span></label>
+                    <span class="mono-meta" id="sizeGroupLabel">Footwear (US Men's)</span>
+                  </div>
+                  <select id="baseSize" name="baseSize" class="visually-hidden" required aria-hidden="true" tabindex="-1">
+                    <option value="US 7">US 7</option>
+                    <option value="US 8">US 8</option>
+                    <option value="US 9">US 9</option>
+                    <option value="US 10" selected>US 10</option>
+                    <option value="US 11">US 11</option>
+                    <option value="US 12">US 12</option>
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                  </select>
+                  <div class="size-pills" id="sizePills" role="group" aria-label="Select base size"></div>
+                </div>
+
+                <div class="size-matrix" aria-label="Calculated regional size conversion">
+                  <div class="size-matrix-top">
+                    <span class="size-matrix-title">Converted Size Matrix</span>
+                    <button type="button" class="btn btn-secondary btn-xs" id="copySizeBtn">Copy</button>
+                  </div>
+                  <div class="size-grid">
+                    <div class="size-cell">
+                      <span class="size-region">US</span>
+                      <span class="size-val" id="sz-us">US 10</span>
+                    </div>
+                    <div class="size-cell">
+                      <span class="size-region">UK</span>
+                      <span class="size-val" id="sz-uk">UK 9.5</span>
+                    </div>
+                    <div class="size-cell">
+                      <span class="size-region">EU</span>
+                      <span class="size-val" id="sz-eu">EU 44</span>
+                    </div>
+                    <div class="size-cell">
+                      <span class="size-region">CN</span>
+                      <span class="size-val" id="sz-cn">CN 280</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. LIVE PRE-PUBLISH PRODUCT PREVIEW -->
+            <section class="panel" aria-labelledby="section-mini-preview">
+              <div class="panel-header">
+                <div class="panel-heading-group">
+                  <div class="panel-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                  </div>
+                  <h3 class="panel-title" id="section-mini-preview">Storefront Preview</h3>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs" id="openFullPreviewBtn">Expand</button>
+              </div>
+              <div class="panel-body">
+                <div class="preview-card-mini">
+                  <div class="preview-hero-stage">
+                    <img id="miniPreviewHero" class="preview-hero-img" alt="Selected product hero preview">
+                  </div>
+                  <div class="preview-thumbs" id="miniPreviewThumbs"></div>
+                  <div class="preview-info">
+                    <div class="preview-vendor-row">
+                      <span id="miniPreviewVendor">Nike</span>
+                      <span id="miniPreviewCategory">Footwear</span>
+                    </div>
+                    <h4 class="preview-product-title" id="miniPreviewTitle">Nike&trade; — Title generated by Gemini via n8n</h4>
+                    <div class="preview-price-row">
+                      <span class="preview-price" id="miniPreviewPrice">$139.99</span>
+                      <span class="preview-size-tag" id="miniPreviewSize">US 10 · EU 44</span>
+                    </div>
+                    <p class="preview-desc-snippet" id="miniPreviewDesc"></p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 6. SHOPIFY PUBLISHING PANEL -->
+            <section class="panel" aria-labelledby="section-publish">
+              <div class="panel-header">
+                <div class="panel-heading-group">
+                  <div class="panel-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
+                  </div>
+                  <h3 class="panel-title" id="section-publish">Shopify Publishing</h3>
+                </div>
+                <span class="panel-badge is-ready" id="readinessBadge">5/5 ready</span>
+              </div>
+              <div class="panel-body">
+                <ul class="checklist" id="readinessList" aria-label="Pre-publish readiness checklist">
+                  <li class="checklist-item is-ok" id="chk-brand"><span class="checklist-dot"></span>Brand name</li>
+                  <li class="checklist-item is-ok" id="chk-notes"><span class="checklist-dot"></span>Product notes</li>
+                  <li class="checklist-item is-ok" id="chk-price"><span class="checklist-dot"></span>Price &amp; size</li>
+                  <li class="checklist-item is-ok" id="chk-media"><span class="checklist-dot"></span>3 photos</li>
+                </ul>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                  <span id="submitBtnText">Publish to Shopify</span>
+                </button>
+
+                <div class="pipeline-tracker" id="pipelineTracker" aria-label="Workflow execution progress">
+                  <div class="pipeline-step" data-step="1"><span class="checklist-dot"></span>1. Sending payload to n8n Cloud webhook</div>
+                  <div class="pipeline-step" data-step="2"><span class="checklist-dot"></span>2. Running sizing lookup &amp; image sequencer</div>
+                  <div class="pipeline-step" data-step="3"><span class="checklist-dot"></span>3. Generating title (&trade;) &amp; copy via Gemini</div>
+                  <div class="pipeline-step" data-step="4"><span class="checklist-dot"></span>4. Creating active product on Shopify</div>
+                </div>
+
+                <div class="status-region" id="statusRegion" role="status" aria-live="polite"></div>
+
+                <details class="endpoint-details">
+                  <summary>
+                    <span>n8n Webhook Endpoint</span>
+                    <span class="mono-meta">POST &middot; /shopify-listing-v2</span>
+                  </summary>
+                  <div class="endpoint-body">
+                    <div class="field">
+                      <div class="field-header">
+                        <label for="webhookUrl">Production Webhook URL</label>
+                        <button type="button" class="btn btn-secondary btn-xs" id="copyWebhookBtn">Copy URL</button>
+                      </div>
+                      <input
+                        type="url"
+                        id="webhookUrl"
+                        name="webhookUrl"
+                        value="https://n8n.srv1037863.hstgr.cloud/webhook/shopify-listing-v2"
+                        required
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        data-error="webhook-error"
+                      >
+                      <div id="webhook-error" class="error-msg">Error: Enter a valid https:// webhook URL.</div>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <!-- RECENT PUBLISHED SESSION HISTORY (Only real n8n responses) -->
+            <section class="panel" id="historyPanel" aria-labelledby="section-history" hidden>
+              <div class="panel-header">
+                <h3 class="panel-title" id="section-history">Published This Session</h3>
+                <button type="button" class="btn btn-ghost-danger" id="clearHistoryBtn">Clear</button>
+              </div>
+              <div class="panel-body">
+                <ul class="history-list" id="historyList"></ul>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </form>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2: FULL STOREFRONT PRODUCT PREVIEW
+         ========================================================= -->
+    <div id="panel-preview" class="storefront-view" role="tabpanel" aria-labelledby="tab-preview" hidden>
+      <div class="storefront-shell">
+        <div class="storefront-browser-bar">
+          <span class="browser-url" id="sfBrowserUrl">https://test-automation-store-4b.myshopify.com/products/preview</span>
+          <button type="button" class="btn btn-dark btn-xs" id="backToEditorBtn">Back to Editor</button>
+        </div>
+        <div class="storefront-grid">
+          <div>
+            <div class="sf-main-image-wrap">
+              <img id="sfMainImg" alt="Storefront main product view">
+            </div>
+            <div class="sf-thumb-row" id="sfThumbRow"></div>
+          </div>
+          <div>
+            <p class="sf-kicker" id="sfKicker">Nike &middot; Footwear</p>
+            <h2 class="sf-title" id="sfTitle">Nike&trade; — Generated by Gemini via n8n</h2>
+            <p class="sf-price" id="sfPrice">$139.99 USD</p>
+            <div class="sf-variant-box">
+              <div class="sf-variant-label">Size Variant (Deterministic Regional Conversion)</div>
+              <div class="sf-variant-value" id="sfVariant">US 10 / UK 9.5 / EU 44 / CN 280</div>
+            </div>
+            <div class="sf-description" id="sfDescription"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const PLACEHOLDER_EMPTY = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">' +
+        '<rect width="480" height="360" fill="#eaf1f7"/>' +
+        '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#526173" font-family="Inter,sans-serif" font-size="14">Paste direct image URL below</text>' +
+        '</svg>'
+      );
+
+      const PLACEHOLDER_ERROR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">' +
+        '<rect width="480" height="360" fill="#fef3f2"/>' +
+        '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#b42318" font-family="Inter,sans-serif" font-size="14">Unable to load image URL</text>' +
+        '</svg>'
+      );
+
+      const FOOTWEAR_SIZES = ['US 7', 'US 8', 'US 9', 'US 10', 'US 11', 'US 12'];
+      const APPAREL_SIZES = ['S', 'M', 'L', 'XL'];
+
+      const SIZE_TABLE = {
+        'US 7':  { US: 'US 7',  UK: 'UK 6.5',  EU: 'EU 40',   CN: 'CN 250' },
+        'US 8':  { US: 'US 8',  UK: 'UK 7.5',  EU: 'EU 41',   CN: 'CN 260' },
+        'US 9':  { US: 'US 9',  UK: 'UK 8.5',  EU: 'EU 42.5', CN: 'CN 270' },
+        'US 10': { US: 'US 10', UK: 'UK 9.5',  EU: 'EU 44',   CN: 'CN 280' },
+        'US 11': { US: 'US 11', UK: 'UK 10.5', EU: 'EU 45',   CN: 'CN 290' },
+        'US 12': { US: 'US 12', UK: 'UK 11.5', EU: 'EU 46',   CN: 'CN 300' },
+        'S':     { US: 'US S',  UK: 'UK 36',   EU: 'EU 46',   CN: '165/88A' },
+        'M':     { US: 'US M',  UK: 'UK 38',   EU: 'EU 48',   CN: '170/92A' },
+        'L':     { US: 'US L',  UK: 'UK 40',   EU: 'EU 50',   CN: '175/96A' },
+        'XL':    { US: 'US XL', UK: 'UK 42',   EU: 'EU 52',   CN: '180/100A' }
+      };
+
+      const LABEL_META = {
+        hero:     { rank: 1, short: 'Hero',     text: '1 — Hero / Front' },
+        side:     { rank: 2, short: 'Side',     text: '2 — Side Profile' },
+        back:     { rank: 3, short: 'Back',     text: '3 — Back View' },
+        detail:   { rank: 4, short: 'Detail',   text: '4 — Detail / Material' },
+        size_tag: { rank: 5, short: 'Size Tag', text: '5 — Size Tag' }
+      };
+
+      const HISTORY_KEY = 'catalog_desk_published_history_v1';
+
+      let photos = [
+        { id: 'p1', label: 'hero',   url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1000' },
+        { id: 'p2', label: 'side',   url: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=1000' },
+        { id: 'p3', label: 'detail', url: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=1000' }
+      ];
+
+      let activePreviewIdx = 0;
+      let lastN8nContent = { title: '', bodyHtml: '' };
+      let isManuallyEdited = false;
+
+      // DOM refs
+      const form = document.getElementById('listingForm');
+      const brandInput = document.getElementById('brandName');
+      const brandTmPreview = document.getElementById('brandTmPreview');
+      const roughDescInput = document.getElementById('roughDescription');
+      const notesCounter = document.getElementById('notesCounter');
+      const priceInput = document.getElementById('price');
+      const priceFormatted = document.getElementById('priceFormatted');
+      const baseSizeSelect = document.getElementById('baseSize');
+      const sizePills = document.getElementById('sizePills');
+      const sizeGroupLabel = document.getElementById('sizeGroupLabel');
+      const mediaList = document.getElementById('mediaList');
+      const sequenceBar = document.getElementById('sequenceBar');
+      const addPhotoBtn = document.getElementById('addPhotoBtn');
+      const webhookInput = document.getElementById('webhookUrl');
+
+      // AI content refs
+      const aiStateBadge = document.getElementById('aiStateBadge');
+      const aiWaitingBanner = document.getElementById('aiWaitingBanner');
+      const aiTitleInput = document.getElementById('aiTitleInput');
+      const aiTitleMeta = document.getElementById('aiTitleMeta');
+      const aiBodyInput = document.getElementById('aiBodyInput');
+      const aiBodyVisual = document.getElementById('aiBodyVisual');
+      const descTabVisual = document.getElementById('descTabVisual');
+      const descTabHtml = document.getElementById('descTabHtml');
+      const resetAiBtn = document.getElementById('resetAiBtn');
+
+      // Publish & status refs
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const readinessBadge = document.getElementById('readinessBadge');
+      const pipelineTracker = document.getElementById('pipelineTracker');
+      const statusRegion = document.getElementById('statusRegion');
+      const toastStack = document.getElementById('toastStack');
+      const historyPanel = document.getElementById('historyPanel');
+      const historyList = document.getElementById('historyList');
+
+      // Tabs & preview refs
+      const tabEditor = document.getElementById('tab-editor');
+      const tabPreview = document.getElementById('tab-preview');
+      const panelEditor = document.getElementById('panel-editor');
+      const panelPreview = document.getElementById('panel-preview');
+
+      // =========================================================
+      // SAFE HTML SANITIZER (for rendering n8n/Gemini body_html)
+      // =========================================================
+      const ALLOWED_TAGS = new Set(['P', 'H3', 'H4', 'UL', 'OL', 'LI', 'STRONG', 'B', 'EM', 'I', 'BR', 'DIV', 'SPAN']);
+      const sanitizeHtmlToFragment = (htmlString) => {
+        const doc = new DOMParser().parseFromString(htmlString || '', 'text/html');
+        const frag = document.createDocumentFragment();
+        const walk = (node, target) => {
+          for (const child of node.childNodes) {
+            if (child.nodeType === Node.TEXT_NODE) {
+              target.append(document.createTextNode(child.textContent));
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              if (ALLOWED_TAGS.has(child.tagName)) {
+                const cleanEl = document.createElement(child.tagName.toLowerCase());
+                walk(child, cleanEl);
+                target.append(cleanEl);
+              } else {
+                walk(child, target);
+              }
+            }
+          }
+        };
+        walk(doc.body, frag);
+        return frag;
+      };
+
+      // =========================================================
+      // TOAST NOTIFICATIONS
+      // =========================================================
+      const showToast = (message, type = '') => {
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (type ? ` is-${type}` : '');
+        const text = document.createElement('span');
+        text.textContent = message;
+        toast.append(text);
+        toastStack.append(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 3800);
+      };
+
+      // =========================================================
+      // VIEW TABS (Editor vs Full Storefront Preview)
+      // =========================================================
+      const switchWorkspaceTab = (view) => {
+        const isPreview = view === 'preview';
+        tabEditor.setAttribute('aria-selected', String(!isPreview));
+        tabPreview.setAttribute('aria-selected', String(isPreview));
+        panelEditor.hidden = isPreview;
+        panelPreview.hidden = !isPreview;
+        if (isPreview) updatePreviews();
+      };
+
+      tabEditor.addEventListener('click', () => switchWorkspaceTab('editor'));
+      tabPreview.addEventListener('click', () => switchWorkspaceTab('preview'));
+      document.getElementById('openFullPreviewBtn').addEventListener('click', () => switchWorkspaceTab('preview'));
+      document.getElementById('backToEditorBtn').addEventListener('click', () => switchWorkspaceTab('editor'));
+
+      // =========================================================
+      // ACCESSIBLE :user-invalid ARIA SYNC (Modern Web Guidance)
+      // =========================================================
+      const announcer = document.createElement('div');
+      announcer.setAttribute('aria-live', 'polite');
+      announcer.classList.add('visually-hidden');
+      document.body.append(announcer);
+
+      const flagged = new WeakSet();
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      };
+
+      const syncAria = (el, announce = false) => {
+        if (!el.matches?.('input, select, textarea')) return;
+        const invalid = CSS.supports('selector(:user-invalid)')
+          ? el.matches(':user-invalid')
+          : el.classList.contains('user-invalid-fallback');
+        if (invalid) {
+          el.setAttribute('aria-invalid', 'true');
+          linkError(el, true);
+          flagged.add(el);
+          if (announce && el.dataset.error) {
+            const errNode = document.getElementById(el.dataset.error);
+            if (errNode) announcer.textContent = errNode.textContent.trim();
+          }
+        } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+          flagged.delete(el);
+        }
+      };
+
+      form.querySelectorAll('input, select, textarea').forEach((el) => syncAria(el));
+      form.addEventListener('blur', (e) => syncAria(e.target, true), true);
+      form.addEventListener('input', (e) => {
+        if (e.target.hasAttribute('aria-invalid')) syncAria(e.target);
+      });
+
+      // =========================================================
+      // SORTED PHOTOS HELPER (mirrors n8n Branch 4 exact logic)
+      // =========================================================
+      const getSortedValidPhotos = () => {
+        return [...photos]
+          .filter((p) => p.url.trim().length > 0)
+          .sort((a, b) => (LABEL_META[a.label]?.rank || 99) - (LABEL_META[b.label]?.rank || 99));
+      };
+
+      // =========================================================
+      // PRODUCT DETAILS LIVE SYNC
+      // =========================================================
+      const getSelectedCategory = () => form.querySelector('input[name="category"]:checked')?.value || 'Footwear';
+
+      const syncDetailsMeta = () => {
+        const brand = brandInput.value.trim() || 'Brand';
+        brandTmPreview.textContent = `${brand}\u2122`;
+        const len = roughDescInput.value.trim().length;
+        notesCounter.textContent = `${len} chars`;
+        const numericPrice = parseFloat(priceInput.value);
+        priceFormatted.textContent = Number.isFinite(numericPrice)
+          ? `$${numericPrice.toFixed(2)} USD`
+          : 'Invalid price';
+        updateReadiness();
+        updatePreviews();
+      };
+
+      brandInput.addEventListener('input', syncDetailsMeta);
+      roughDescInput.addEventListener('input', syncDetailsMeta);
+      priceInput.addEventListener('input', syncDetailsMeta);
+      webhookInput.addEventListener('input', updateReadiness);
+
+      // =========================================================
+      // PRICING & REGIONAL SIZING (Deterministic Pill Grid)
+      // =========================================================
+      const renderSizePills = () => {
+        const cat = getSelectedCategory();
+        const isApparel = cat === 'Clothing';
+        const list = isApparel ? APPAREL_SIZES : FOOTWEAR_SIZES;
+        sizeGroupLabel.textContent = isApparel ? 'Apparel Sizes' : "Footwear (US Men's)";
+
+        if (!list.includes(baseSizeSelect.value)) {
+          baseSizeSelect.value = isApparel ? 'M' : 'US 10';
+        }
+
+        const buttons = list.map((size) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'size-pill-btn';
+          btn.textContent = size;
+          btn.setAttribute('aria-pressed', String(baseSizeSelect.value === size));
+          btn.addEventListener('click', () => {
+            baseSizeSelect.value = size;
+            renderSizePills();
+            updateSizeMatrix();
+            updatePreviews();
+          });
+          return btn;
+        });
+
+        sizePills.replaceChildren(...buttons);
+        updateSizeMatrix();
+      };
+
+      const updateSizeMatrix = () => {
+        const entry = SIZE_TABLE[baseSizeSelect.value] || { US: '—', UK: '—', EU: '—', CN: '—' };
+        document.getElementById('sz-us').textContent = entry.US;
+        document.getElementById('sz-uk').textContent = entry.UK;
+        document.getElementById('sz-eu').textContent = entry.EU;
+        document.getElementById('sz-cn').textContent = entry.CN;
+      };
+
+      form.querySelectorAll('input[name="category"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          renderSizePills();
+          updatePreviews();
+        });
+      });
+
+      document.getElementById('copySizeBtn').addEventListener('click', async () => {
+        const e = SIZE_TABLE[baseSizeSelect.value];
+        if (!e) return;
+        const summary = `US: ${e.US} | UK: ${e.UK} | EU: ${e.EU} | CN: ${e.CN}`;
+        try {
+          await navigator.clipboard.writeText(summary);
+          showToast('Regional size guide copied to clipboard', 'success');
+        } catch {
+          showToast(summary);
+        }
+      });
+
+      document.getElementById('copyWebhookBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(webhookInput.value.trim());
+          showToast('Webhook URL copied', 'success');
+        } catch {
+          showToast('Copy failed — select URL manually');
+        }
+      });
+
+      // =========================================================
+      // AI-GENERATED CONTENT REVIEW & EDITING
+      // =========================================================
+      const setDescTab = (mode) => {
+        const isHtml = mode === 'html';
+        descTabVisual.setAttribute('aria-selected', String(!isHtml));
+        descTabHtml.setAttribute('aria-selected', String(isHtml));
+        aiBodyVisual.hidden = isHtml;
+        aiBodyInput.hidden = !isHtml;
+        if (!isHtml) renderAiBodyVisual();
+      };
+
+      descTabVisual.addEventListener('click', () => setDescTab('visual'));
+      descTabHtml.addEventListener('click', () => setDescTab('html'));
+
+      const renderAiBodyVisual = () => {
+        const html = aiBodyInput.value.trim();
+        if (!html) {
+          const p = document.createElement('p');
+          p.className = 'rendered-empty-text';
+          p.textContent = 'No n8n output received yet. Publish to n8n Cloud to populate the real Gemini HTML description here.';
+          aiBodyVisual.replaceChildren(p);
+          return;
+        }
+        aiBodyVisual.replaceChildren(sanitizeHtmlToFragment(html));
+      };
+
+      const syncAiMeta = () => {
+        const title = aiTitleInput.value.trim();
+        const body = aiBodyInput.value.trim();
+        const hasGenerated = Boolean(lastN8nContent.title || lastN8nContent.bodyHtml);
+        isManuallyEdited = hasGenerated
+          ? (title !== lastN8nContent.title || body !== lastN8nContent.bodyHtml)
+          : Boolean(title || body);
+
+        if (title) {
+          const hasTm = title.includes('\u2122') || title.includes('\u00ae');
+          aiTitleMeta.textContent = `${title.length} chars · ${hasTm ? '\u2122 verified' : 'No \u2122 symbol'}`;
+        } else {
+          aiTitleMeta.textContent = 'Populated from n8n response';
+        }
+
+        if (isManuallyEdited) {
+          aiStateBadge.className = 'panel-badge is-edited';
+          aiStateBadge.textContent = 'Edited manually';
+          resetAiBtn.hidden = !hasGenerated;
+          submitBtnText.textContent = 'Publish Edited Listing to Shopify';
+        } else if (hasGenerated) {
+          aiStateBadge.className = 'panel-badge is-ready';
+          aiStateBadge.textContent = 'Synced from n8n';
+          resetAiBtn.hidden = true;
+          submitBtnText.textContent = 'Publish to Shopify';
+        } else {
+          aiStateBadge.className = 'panel-badge';
+          aiStateBadge.textContent = 'Awaiting n8n run';
+          resetAiBtn.hidden = true;
+          submitBtnText.textContent = 'Publish to Shopify';
+        }
+
+        renderAiBodyVisual();
+        updatePreviews();
+      };
+
+      aiTitleInput.addEventListener('input', syncAiMeta);
+      aiBodyInput.addEventListener('input', syncAiMeta);
+
+      resetAiBtn.addEventListener('click', () => {
+        aiTitleInput.value = lastN8nContent.title;
+        aiBodyInput.value = lastN8nContent.bodyHtml;
+        syncAiMeta();
+        showToast('Restored original n8n Gemini output');
+      });
+
+      const populateFromN8nResult = (title, bodyHtml) => {
+        lastN8nContent = {
+          title: (title || '').trim(),
+          bodyHtml: (bodyHtml || '').trim()
+        };
+        aiTitleInput.value = lastN8nContent.title;
+        aiBodyInput.value = lastN8nContent.bodyHtml;
+        aiWaitingBanner.hidden = true;
+        setDescTab('visual');
+        syncAiMeta();
+      };
+
+      // =========================================================
+      // MEDIA GALLERY & DETERMINISTIC SEQUENCE BAR
+      // =========================================================
+      const renderSequenceBar = () => {
+        const sorted = getSortedValidPhotos();
+        const nodes = [];
+        const label = document.createElement('span');
+        label.textContent = 'Shopify upload order:';
+        nodes.push(label);
+
+        if (!sorted.length) {
+          const empty = document.createElement('span');
+          empty.textContent = 'No image URLs added yet';
+          nodes.push(empty);
+        } else {
+          sorted.forEach((photo, idx) => {
+            const pill = document.createElement('span');
+            pill.className = 'sequence-pill' + (idx === 0 ? ' is-hero' : '');
+            pill.textContent = `${idx + 1}. ${LABEL_META[photo.label]?.short || photo.label}`;
+            nodes.push(pill);
+          });
+        }
+        sequenceBar.replaceChildren(...nodes);
+      };
+
+      const createMediaCard = (photo) => {
+        const card = document.createElement('article');
+        card.className = 'media-card' + (photo.label === 'hero' ? ' is-hero-card' : '');
+        card.dataset.photoId = photo.id;
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'media-thumb-wrap';
+
+        const img = document.createElement('img');
+        img.className = 'media-thumb';
+        img.alt = `${LABEL_META[photo.label]?.text || 'Product'} preview`;
+        img.src = photo.url.trim() || PLACEHOLDER_EMPTY;
+        img.addEventListener('error', () => {
+          img.src = PLACEHOLDER_ERROR;
+        });
+
+        const badge = document.createElement('span');
+        badge.className = 'media-badge' + (photo.label === 'hero' ? ' is-primary' : '');
+        badge.textContent = photo.label === 'hero'
+          ? 'Pos 1 · Hero'
+          : `Pos ${LABEL_META[photo.label]?.rank || '?'}`;
+
+        thumbWrap.append(img, badge);
+
+        const controls = document.createElement('div');
+        controls.className = 'media-controls';
+
+        const selectLabel = document.createElement('label');
+        selectLabel.className = 'visually-hidden';
+        selectLabel.htmlFor = `label-${photo.id}`;
+        selectLabel.textContent = 'Photo view label';
+
+        const select = document.createElement('select');
+        select.id = `label-${photo.id}`;
+        select.name = `photo_label_${photo.id}`;
+        Object.entries(LABEL_META).forEach(([key, meta]) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = meta.text;
+          opt.selected = photo.label === key;
+          select.append(opt);
+        });
+        select.addEventListener('change', () => {
+          photo.label = select.value;
+          renderMedia();
+        });
+
+        const urlLabel = document.createElement('label');
+        urlLabel.className = 'visually-hidden';
+        urlLabel.htmlFor = `url-${photo.id}`;
+        urlLabel.textContent = 'Direct image URL';
+
+        const urlInput = document.createElement('input');
+        urlInput.type = 'url';
+        urlInput.id = `url-${photo.id}`;
+        urlInput.name = `photo_url_${photo.id}`;
+        urlInput.value = photo.url;
+        urlInput.placeholder = 'https://.../image.jpg';
+        urlInput.setAttribute('autocorrect', 'off');
+        urlInput.setAttribute('autocapitalize', 'none');
+        urlInput.setAttribute('spellcheck', 'false');
+        urlInput.addEventListener('input', () => {
+          photo.url = urlInput.value.trim();
+          img.src = photo.url || PLACEHOLDER_EMPTY;
+          renderSequenceBar();
+          updateReadiness();
+          updatePreviews();
+        });
+
+        const actions = document.createElement('div');
+        actions.className = 'media-actions';
+
+        const heroBtn = document.createElement('button');
+        heroBtn.type = 'button';
+        heroBtn.className = 'btn btn-secondary btn-xs';
+        heroBtn.textContent = photo.label === 'hero' ? 'Primary Hero' : 'Set as Hero';
+        heroBtn.disabled = photo.label === 'hero';
+        heroBtn.addEventListener('click', () => {
+          photos.forEach((p) => {
+            if (p.label === 'hero') p.label = 'side';
+          });
+          photo.label = 'hero';
+          activePreviewIdx = 0;
+          renderMedia();
+          showToast('Updated primary Hero photo');
+        });
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-ghost-danger';
+        removeBtn.textContent = 'Remove';
+        removeBtn.addEventListener('click', () => {
+          photos = photos.filter((item) => item.id !== photo.id);
+          activePreviewIdx = 0;
+          renderMedia();
+          showToast('Photo removed');
+        });
+
+        actions.append(heroBtn, removeBtn);
+        controls.append(selectLabel, select, urlLabel, urlInput, actions);
+        card.append(thumbWrap, controls);
+        return card;
+      };
+
+      const renderMedia = (focusLast = false) => {
+        mediaList.replaceChildren(...photos.map(createMediaCard));
+        renderSequenceBar();
+        updateReadiness();
+        updatePreviews();
+        if (focusLast && mediaList.lastElementChild) {
+          const input = mediaList.lastElementChild.querySelector('input[type="url"]');
+          if (input) input.focus();
+        }
+      };
+
+      addPhotoBtn.addEventListener('click', () => {
+        const order = ['hero', 'side', 'back', 'detail', 'size_tag'];
+        const used = photos.map((p) => p.label);
+        const nextLabel = order.find((l) => !used.includes(l)) || 'detail';
+        photos.push({
+          id: 'p_' + Date.now(),
+          label: nextLabel,
+          url: ''
+        });
+        renderMedia(true);
+      });
+
+      // =========================================================
+      // LIVE STOREFRONT PREVIEWS (Mini Sidebar + Full View)
+      // =========================================================
+      const updatePreviews = () => {
+        const brand = brandInput.value.trim() || 'Brand';
+        const category = getSelectedCategory();
+        const numericPrice = parseFloat(priceInput.value);
+        const priceStr = Number.isFinite(numericPrice) ? `$${numericPrice.toFixed(2)}` : '$0.00';
+        const sizeEntry = SIZE_TABLE[baseSizeSelect.value] || { US: baseSizeSelect.value, UK: '', EU: '', CN: '' };
+        const sorted = getSortedValidPhotos();
+
+        if (activePreviewIdx >= sorted.length) activePreviewIdx = 0;
+        const activeImgUrl = sorted[activePreviewIdx]?.url || PLACEHOLDER_EMPTY;
+
+        const displayTitle = aiTitleInput.value.trim() || `${brand}\u2122 — Title generated by Gemini via n8n`;
+        const plainDescSnippet = aiBodyInput.value.trim()
+          ? (new DOMParser().parseFromString(aiBodyInput.value, 'text/html').body.textContent || '').trim()
+          : roughDescInput.value.trim();
+
+        // Mini preview card
+        const miniHero = document.getElementById('miniPreviewHero');
+        miniHero.src = activeImgUrl;
+        miniHero.onerror = () => { miniHero.src = PLACEHOLDER_ERROR; };
+        document.getElementById('miniPreviewVendor').textContent = brand;
+        document.getElementById('miniPreviewCategory').textContent = category;
+        document.getElementById('miniPreviewTitle').textContent = displayTitle;
+        document.getElementById('miniPreviewPrice').textContent = priceStr;
+        document.getElementById('miniPreviewSize').textContent = `${sizeEntry.US} · ${sizeEntry.EU}`;
+        document.getElementById('miniPreviewDesc').textContent = plainDescSnippet || 'Add rough notes to preview product copy.';
+
+        const miniThumbs = document.getElementById('miniPreviewThumbs');
+        miniThumbs.replaceChildren(...sorted.map((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preview-thumb-btn' + (idx === activePreviewIdx ? ' is-active' : '');
+          btn.title = LABEL_META[p.label]?.text || p.label;
+          const img = document.createElement('img');
+          img.src = p.url;
+          img.alt = LABEL_META[p.label]?.short || 'Thumbnail';
+          img.onerror = () => { img.src = PLACEHOLDER_ERROR; };
+          btn.append(img);
+          btn.addEventListener('click', () => {
+            activePreviewIdx = idx;
+            updatePreviews();
+          });
+          return btn;
+        }));
+
+        // Full Storefront Preview View
+        const slug = (aiTitleInput.value.trim() || brand)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'product-preview';
+        document.getElementById('sfBrowserUrl').textContent = `https://test-automation-store-4b.myshopify.com/products/${slug}`;
+        const sfMain = document.getElementById('sfMainImg');
+        sfMain.src = activeImgUrl;
+        sfMain.onerror = () => { sfMain.src = PLACEHOLDER_ERROR; };
+
+        const sfThumbRow = document.getElementById('sfThumbRow');
+        sfThumbRow.replaceChildren(...sorted.map((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sf-thumb-btn' + (idx === activePreviewIdx ? ' is-active' : '');
+          const img = document.createElement('img');
+          img.src = p.url;
+          img.alt = LABEL_META[p.label]?.text || 'Product view';
+          img.onerror = () => { img.src = PLACEHOLDER_ERROR; };
+          btn.append(img);
+          btn.addEventListener('click', () => {
+            activePreviewIdx = idx;
+            updatePreviews();
+          });
+          return btn;
+        }));
+
+        document.getElementById('sfKicker').textContent = `${brand} · ${category}`;
+        document.getElementById('sfTitle').textContent = displayTitle;
+        document.getElementById('sfPrice').textContent = `${priceStr} USD`;
+        document.getElementById('sfVariant').textContent = `${sizeEntry.US} / ${sizeEntry.UK} / ${sizeEntry.EU} / ${sizeEntry.CN}`;
+
+        const sfDesc = document.getElementById('sfDescription');
+        if (aiBodyInput.value.trim()) {
+          sfDesc.replaceChildren(sanitizeHtmlToFragment(aiBodyInput.value.trim()));
+        } else {
+          const noteHeading = document.createElement('h3');
+          noteHeading.textContent = 'Merchant Notes (Pending Gemini Formatting)';
+          const noteP = document.createElement('p');
+          noteP.textContent = roughDescInput.value.trim() || 'No product notes entered yet.';
+          const sizeBox = document.createElement('div');
+          sizeBox.style.cssText = 'margin-top: 16px; padding: 12px 14px; background: #f4f8fb; border-radius: 8px; border-left: 4px solid #2c3540;';
+          const sizeStrong = document.createElement('strong');
+          sizeStrong.textContent = `Size Conversion Guide: US: ${sizeEntry.US} | UK: ${sizeEntry.UK} | EU: ${sizeEntry.EU} | CN: ${sizeEntry.CN}`;
+          sizeBox.append(sizeStrong);
+          sfDesc.replaceChildren(noteHeading, noteP, sizeBox);
+        }
+      };
+
+      // =========================================================
+      // PRE-PUBLISH READINESS CHECKLIST
+      // =========================================================
+      function updateReadiness() {
+        const brandOk = brandInput.value.trim().length > 0;
+        const notesOk = roughDescInput.value.trim().length >= 10;
+        const priceOk = /^\d+(\.\d{1,2})?$/.test(priceInput.value.trim());
+        const validPhotos = getSortedValidPhotos();
+        const mediaOk = validPhotos.length > 0;
+        const webhookOk = /^https?:\/\/.+/.test(webhookInput.value.trim());
+
+        document.getElementById('chk-brand').classList.toggle('is-ok', brandOk);
+        document.getElementById('chk-notes').classList.toggle('is-ok', notesOk);
+        document.getElementById('chk-price').classList.toggle('is-ok', priceOk);
+        const mediaItem = document.getElementById('chk-media');
+        mediaItem.classList.toggle('is-ok', mediaOk);
+        mediaItem.lastChild.textContent = `${validPhotos.length} ${validPhotos.length === 1 ? 'photo' : 'photos'}`;
+
+        const score = [brandOk, notesOk, priceOk, mediaOk, webhookOk].filter(Boolean).length;
+        readinessBadge.textContent = `${score}/5 ready`;
+        readinessBadge.className = 'panel-badge' + (score === 5 ? ' is-ready' : '');
+      }
+
+      // =========================================================
+      // SESSION PUBLISHED HISTORY (Real n8n Responses Only)
+      // =========================================================
+      const loadHistory = () => {
+        try {
+          return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        } catch {
+          return [];
+        }
+      };
+
+      const renderHistory = () => {
+        const items = loadHistory();
+        historyPanel.hidden = items.length === 0;
+        historyList.replaceChildren(...items.map((item) => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+
+          const info = document.createElement('div');
+          info.style.minWidth = '0';
+          const title = document.createElement('div');
+          title.className = 'history-title';
+          title.textContent = item.title;
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+          meta.textContent = `ID ${item.id} · ${item.time}`;
+          info.append(title, meta);
+
+          const link = document.createElement('a');
+          link.className = 'btn btn-secondary btn-xs';
+          link.href = item.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Open';
+
+          li.append(info, link);
+          return li;
+        }));
+      };
+
+      const saveHistoryItem = (id, title, url) => {
+        const items = loadHistory().filter((i) => String(i.id) !== String(id));
+        items.unshift({
+          id,
+          title,
+          url,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 6)));
+        } catch {
+          // ignore storage quota errors
+        }
+        renderHistory();
+      };
+
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(HISTORY_KEY);
+        } catch {
+          // ignore
+        }
+        renderHistory();
+      });
+
+      // =========================================================
+      // PIPELINE PROGRESS ANIMATION
+      // =========================================================
+      let pipelineTimers = [];
+      const setPipelineStage = (stage) => {
+        pipelineTracker.classList.add('is-visible');
+        pipelineTracker.querySelectorAll('.pipeline-step').forEach((el) => {
+          const stepNum = Number(el.dataset.step);
+          el.classList.toggle('is-done', stepNum < stage);
+          el.classList.toggle('is-active', stepNum === stage);
+        });
+      };
+
+      const startPipelineProgress = () => {
+        pipelineTimers.forEach(clearTimeout);
+        pipelineTimers = [];
+        setPipelineStage(1);
+        pipelineTimers.push(setTimeout(() => setPipelineStage(2), 900));
+        pipelineTimers.push(setTimeout(() => setPipelineStage(3), 2400));
+        pipelineTimers.push(setTimeout(() => setPipelineStage(4), 5200));
+      };
+
+      const finishPipelineProgress = (succeeded) => {
+        pipelineTimers.forEach(clearTimeout);
+        pipelineTimers = [];
+        if (succeeded) {
+          setPipelineStage(5);
+        } else {
+          pipelineTracker.classList.remove('is-visible');
+        }
+      };
+
+      // =========================================================
+      // STATUS CARD RENDERER (Safe DOM API)
+      // =========================================================
+      const renderStatus = (type, title, detail, linkHref, linkText) => {
+        const card = document.createElement('div');
+        card.className = 'status-card' + (type ? ` is-${type}` : '');
+
+        const heading = document.createElement('p');
+        heading.className = 'status-title';
+        heading.textContent = title;
+        card.append(heading);
+
+        if (detail) {
+          const body = document.createElement('p');
+          body.className = 'status-detail';
+          body.textContent = detail;
+          card.append(body);
+        }
+
+        if (linkHref) {
+          const actions = document.createElement('div');
+          actions.className = 'status-actions';
+
+          const link = document.createElement('a');
+          link.className = 'btn btn-dark btn-xs';
+          link.href = linkHref;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = linkText || 'Open in Shopify Admin';
+
+          const previewBtn = document.createElement('button');
+          previewBtn.type = 'button';
+          previewBtn.className = 'btn btn-secondary btn-xs';
+          previewBtn.textContent = 'View Storefront Preview';
+          previewBtn.addEventListener('click', () => switchWorkspaceTab('preview'));
+
+          actions.append(link, previewBtn);
+          card.append(actions);
+        }
+
+        statusRegion.replaceChildren(card);
+      };
+
+      // =========================================================
+      // FORM SUBMISSION (Preserves Existing n8n API Contract)
+      // =========================================================
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!form.checkValidity()) {
+          form.querySelectorAll('input, select, textarea').forEach((el) => {
+            if (!el.validity.valid) {
+              el.classList.add('user-invalid-fallback');
+              syncAria(el);
+            }
+          });
+          const firstInvalid = form.querySelector(':invalid');
+          if (firstInvalid) firstInvalid.focus();
+          showToast('Please fix highlighted fields before publishing', 'error');
+          return;
+        }
+
+        const webhookUrl = webhookInput.value.trim();
+        const brand = brandInput.value.trim();
+        const category = getSelectedCategory();
+        const baseSize = baseSizeSelect.value;
+        const price = priceInput.value.trim();
+        const roughDescription = roughDescInput.value.trim();
+        const validPhotos = getSortedValidPhotos().map((p) => ({ label: p.label, url: p.url.trim() }));
+
+        // Exact existing API contract (+ optional manual override fields only when user edited them)
+        const payload = {
+          brand,
+          category,
+          baseSize,
+          price,
+          roughDescription,
+          photos: validPhotos
+        };
+
+        if (isManuallyEdited && aiTitleInput.value.trim()) {
+          payload.customTitle = aiTitleInput.value.trim();
+        }
+        if (isManuallyEdited && aiBodyInput.value.trim()) {
+          payload.customBodyHtml = aiBodyInput.value.trim();
+        }
+
+        submitBtn.disabled = true;
+        const spinner = document.createElement('span');
+        spinner.className = 'spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        submitBtn.replaceChildren(spinner, document.createTextNode('Publishing via n8n Cloud...'));
+
+        aiStateBadge.className = 'panel-badge is-running';
+        aiStateBadge.textContent = 'Running Gemini...';
+        startPipelineProgress();
+        statusRegion.replaceChildren();
+
+        try {
+          const response = await fetch(webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const rawText = await response.text();
+          let data = {};
+          try {
+            data = rawText ? JSON.parse(rawText) : {};
+          } catch {
+            data = { raw: rawText };
+          }
+
+          if (!response.ok) {
+            throw new Error(data.message || `Webhook returned HTTP ${response.status}`);
+          }
+
+          const productObj = data.product || data;
+          const productId = productObj.id;
+          const productTitle = productObj.title;
+          const productBodyHtml = productObj.body_html;
+
+          if (!productId) {
+            finishPipelineProgress(false);
+            syncAiMeta();
+            const preview = rawText ? rawText.slice(0, 220) : '(empty response body)';
+            renderStatus(
+              'error',
+              'No Shopify product returned',
+              `Endpoint ${webhookUrl} replied HTTP ${response.status} without a Shopify product ID. Verify the workflow is Published and Respond to Webhook is connected. Reply: ${preview}`
+            );
+            showToast('n8n responded without a Shopify product ID', 'error');
+            return;
+          }
+
+          finishPipelineProgress(true);
+          populateFromN8nResult(productTitle, productBodyHtml);
+
+          const productUrl = `https://admin.shopify.com/store/test-automation-store-4b/products/${productId}`;
+          saveHistoryItem(productId, productTitle || 'Published Product', productUrl);
+
+          renderStatus(
+            'success',
+            'Listing published to Shopify',
+            `Created "${productTitle || 'Product'}" (ID: ${productId}). You can review or edit the generated Gemini copy on the left.`,
+            productUrl,
+            'Open in Shopify Admin'
+          );
+          showToast(`Published "${productTitle || 'Product'}" to Shopify`, 'success');
+        } catch (err) {
+          finishPipelineProgress(false);
+          syncAiMeta();
+          renderStatus(
+            'error',
+            'Publishing failed',
+            `${err.message}. Confirm your n8n Cloud workflow is Published and accepting POST requests.`
+          );
+          showToast('Publishing failed — see status panel', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.replaceChildren(submitBtnText);
+          syncAiMeta();
+        }
+      });
+
+      // =========================================================
+      // INITIALIZE WORKSPACE
+      // =========================================================
+      renderSizePills();
+      renderMedia();
+      syncDetailsMeta();
+      syncAiMeta();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

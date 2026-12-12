@@ -1,0 +1,269 @@
+{
+  "name": "Shopify Listing Automation - Phase 5",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shopify-listing",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "id": "webhook-trigger",
+      "name": "Webhook (Receive Submission)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// BRANCH 1: SIZING CONVERSION ENGINE (DETERMINISTIC)\n// Rule: NEVER use LLM for sizing. Sizing must be 100% accurate.\n\nconst inputData = $('Webhook (Receive Submission)').first().json.body;\nconst baseSize = inputData.baseSize || 'US 10';\nconst category = inputData.category || 'Footwear';\nconst price = inputData.price || '99.99';\n\n// Conversion Tables\nconst footwearSizes = {\n  'US 7': { US: 'US 7', UK: 'UK 6.5', EU: 'EU 40', CN: 'CN 250' },\n  'US 8': { US: 'US 8', UK: 'UK 7.5', EU: 'EU 41', CN: 'CN 260' },\n  'US 9': { US: 'US 9', UK: 'UK 8.5', EU: 'EU 42.5', CN: 'CN 270' },\n  'US 10': { US: 'US 10', UK: 'UK 9.5', EU: 'EU 44', CN: 'CN 280' },\n  'US 11': { US: 'US 11', UK: 'UK 10.5', EU: 'EU 45', CN: 'CN 290' },\n  'US 12': { US: 'US 12', UK: 'UK 11.5', EU: 'EU 46', CN: 'CN 300' }\n};\n\nconst apparelSizes = {\n  'S': { US: 'US S', UK: 'UK 36', EU: 'EU 46', CN: 'CN 165/88A' },\n  'M': { US: 'US M', UK: 'UK 38', EU: 'EU 48', CN: 'CN 170/92A' },\n  'L': { US: 'US L', UK: 'UK 40', EU: 'EU 50', CN: 'CN 175/96A' },\n  'XL': { US: 'US XL', UK: 'UK 42', EU: 'EU 52', CN: 'CN 180/100A' }\n};\n\nlet selected = footwearSizes[baseSize] || apparelSizes[baseSize] || {\n  US: baseSize,\n  UK: baseSize,\n  EU: baseSize,\n  CN: baseSize\n};\n\n// Create Shopify Variants representation\nconst variants = [\n  { option1: `${selected.US} / ${selected.UK} / ${selected.EU} / ${selected.CN}`, price: price, sku: `SKU-${Date.now()}` }\n];\n\nreturn {\n  json: {\n    regionalSizes: selected,\n    variants: variants,\n    sizeGuideSummary: `US: ${selected.US} | UK: ${selected.UK} | EU: ${selected.EU} | CN: ${selected.CN}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        100
+      ],
+      "id": "code-sizing",
+      "name": "Branch 1: Sizing Engine"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert e-commerce copywriter. Write a clean, high-converting product description in clean HTML format based on these details:\n\nBrand: {{$('Webhook (Receive Submission)').first().json.body.brand}}\nCategory: {{$('Webhook (Receive Submission)').first().json.body.category}}\nRough Notes: {{$('Webhook (Receive Submission)').first().json.body.roughDescription}}\n\nOutput only valid HTML (do NOT wrap in ```html markdown blocks). Include:\n- <p> A compelling 2-sentence opening hook.\n- <h3>Key Features</h3> followed by a <ul> of 4-5 bullet points.\n- <h3>Materials & Build</h3>\n- <h3>Care Instructions</h3>"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        280
+      ],
+      "id": "gemini-description",
+      "name": "Branch 2: Description AI"
+    },
+    {
+      "parameters": {
+        "model": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        520,
+        420
+      ],
+      "id": "gemini-model-desc",
+      "name": "Google Gemini (Description)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a concise, punchy e-commerce product title (5 to 10 words maximum). Do NOT include quotes or markdown. Just the plain product title.\n\nBrand: {{$('Webhook (Receive Submission)').first().json.body.brand}}\nCategory: {{$('Webhook (Receive Submission)').first().json.body.category}}\nNotes: {{$('Webhook (Receive Submission)').first().json.body.roughDescription}}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        560
+      ],
+      "id": "gemini-title",
+      "name": "Branch 3A: Title AI"
+    },
+    {
+      "parameters": {
+        "model": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        520,
+        700
+      ],
+      "id": "gemini-model-title",
+      "name": "Google Gemini (Title)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// BRANCH 3B: DETERMINISTIC TRADEMARK MARK INJECTOR\n// Rule: Use language model for the title, but add the trademark mark\n// as its own fixed step afterward so it is never missed.\n\nconst brand = $('Webhook (Receive Submission)').first().json.body.brand || '';\nlet generatedTitle = $input.first().json.text || '';\n\n// Clean up any stray quotes or linebreaks\ngeneratedTitle = generatedTitle.replace(/[\"']/g, '').trim();\n\nlet finalTitle = '';\n\nif (brand) {\n  // Check if title already includes the brand\n  const regex = new RegExp(`\\\\b${brand}\\\\b`, 'i');\n  if (regex.test(generatedTitle)) {\n    // Replace brand with brand™\n    finalTitle = generatedTitle.replace(regex, `${brand}™`);\n  } else {\n    // Prepend Brand™ to the front of title\n    finalTitle = `${brand}™ ${generatedTitle}`;\n  }\n} else {\n  finalTitle = generatedTitle;\n}\n\nreturn {\n  json: {\n    rawTitle: generatedTitle,\n    finalTitle: finalTitle\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        560
+      ],
+      "id": "code-trademark",
+      "name": "Branch 3B: Trademark Injector"
+    },
+    {
+      "parameters": {
+        "jsCode": "// BRANCH 4: IMAGE SEQUENCER\n// Rule: Let the person uploading label each photo, so the images can be\n// ordered correctly without the workflow guessing.\n\nconst inputData = $('Webhook (Receive Submission)').first().json.body;\nconst photos = inputData.photos || [];\n\n// Priority sorting hierarchy\nconst priority = {\n  'hero': 1,\n  'side': 2,\n  'back': 3,\n  'detail': 4,\n  'size_tag': 5\n};\n\n// Sort deterministically based on priority map\nconst sortedPhotos = [...photos].sort((a, b) => {\n  const pA = priority[a.label] || 99;\n  const pB = priority[b.label] || 99;\n  return pA - pB;\n});\n\n// Format images for Shopify REST API (using base64 attachment)\nconst shopifyImages = sortedPhotos.map((photo, index) => ({\n  attachment: photo.base64,\n  filename: photo.filename || `product-image-${index + 1}.jpg`,\n  position: index + 1\n}));\n\nreturn {\n  json: {\n    totalImages: sortedPhotos.length,\n    orderedLabels: sortedPhotos.map(p => p.label),\n    shopifyImages: shopifyImages\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        840
+      ],
+      "id": "code-images",
+      "name": "Branch 4: Image Sequencer"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "output": "all"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1060,
+        420
+      ],
+      "id": "merge-branches",
+      "name": "Merge All Branches"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ASSEMBLE COMPLETE SHOPIFY PAYLOAD\nconst webhookData = $('Webhook (Receive Submission)').first().json.body;\nconst sizingData = $('Branch 1: Sizing Engine').first().json;\nconst descriptionData = $('Branch 2: Description AI').first().json;\nconst titleData = $('Branch 3B: Trademark Injector').first().json;\nconst imageData = $('Branch 4: Image Sequencer').first().json;\n\n// Append the deterministic sizing table to the description\nconst fullDescriptionHtml = `\n${descriptionData.text}\n<div class=\"size-guide\" style=\"margin-top: 20px; padding: 12px; background: #f8f9fa; border-radius: 6px;\">\n  <h4>Regional Size Conversion:</h4>\n  <p><strong>${sizingData.sizeGuideSummary}</strong></p>\n</div>\n`.trim();\n\nconst shopifyPayload = {\n  product: {\n    title: titleData.finalTitle,\n    body_html: fullDescriptionHtml,\n    vendor: webhookData.brand || 'Automated Vendor',\n    product_type: webhookData.category || 'Apparel',\n    status: 'active',\n    variants: sizingData.variants,\n    images: imageData.shopifyImages\n  }\n};\n\nreturn {\n  json: {\n    shopifyPayload: shopifyPayload,\n    title: titleData.finalTitle\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        420
+      ],
+      "id": "code-assembler",
+      "name": "Assemble Shopify Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://test-automation-store-4b.myshopify.com/admin/api/2024-01/products.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.shopifyPayload) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        420
+      ],
+      "id": "http-shopify",
+      "name": "Publish to Shopify Admin API"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"title\": $('Assemble Shopify Payload').first().json.title,\n  \"product\": $json.product,\n  \"productUrl\": \"https://admin.shopify.com/store/test-automation-store-4b/products/\" + $json.product.id\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        420
+      ],
+      "id": "respond-webhook",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook (Receive Submission)": {
+      "main": [
+        [
+          { "node": "Branch 1: Sizing Engine", "type": "main", "index": 0 },
+          { "node": "Branch 2: Description AI", "type": "main", "index": 0 },
+          { "node": "Branch 3A: Title AI", "type": "main", "index": 0 },
+          { "node": "Branch 4: Image Sequencer", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Google Gemini (Description)": {
+      "ai_languageModel": [
+        [
+          { "node": "Branch 2: Description AI", "type": "ai_languageModel", "index": 0 }
+        ]
+      ]
+    },
+    "Google Gemini (Title)": {
+      "ai_languageModel": [
+        [
+          { "node": "Branch 3A: Title AI", "type": "ai_languageModel", "index": 0 }
+        ]
+      ]
+    },
+    "Branch 3A: Title AI": {
+      "main": [
+        [
+          { "node": "Branch 3B: Trademark Injector", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Branch 1: Sizing Engine": {
+      "main": [
+        [
+          { "node": "Merge All Branches", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Branch 2: Description AI": {
+      "main": [
+        [
+          { "node": "Merge All Branches", "type": "main", "index": 1 }
+        ]
+      ]
+    },
+    "Branch 3B: Trademark Injector": {
+      "main": [
+        [
+          { "node": "Merge All Branches", "type": "main", "index": 2 }
+        ]
+      ]
+    },
+    "Branch 4: Image Sequencer": {
+      "main": [
+        [
+          { "node": "Merge All Branches", "type": "main", "index": 3 }
+        ]
+      ]
+    },
+    "Merge All Branches": {
+      "main": [
+        [
+          { "node": "Assemble Shopify Payload", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Assemble Shopify Payload": {
+      "main": [
+        [
+          { "node": "Publish to Shopify Admin API", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Publish to Shopify Admin API": {
+      "main": [
+        [
+          { "node": "Respond to Webhook", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}

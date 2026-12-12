@@ -1,0 +1,291 @@
+{
+  "name": "Shopify Listing Automation - Cloud",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shopify-listing-v2",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        360
+      ],
+      "id": "webhook-trigger",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// BRANCH 1: SIZING CONVERSION ENGINE (DETERMINISTIC)\n// Rule: Fixed conversion table — never let an LLM guess sizes.\n\nconst inputData = $('Webhook').first().json.body || {};\nconst baseSize = inputData.baseSize || 'US 10';\nconst price = inputData.price || '99.99';\n\nconst footwearSizes = {\n  'US 7':  { US: 'US 7',  UK: 'UK 6.5',  EU: 'EU 40',   CN: 'CN 250' },\n  'US 8':  { US: 'US 8',  UK: 'UK 7.5',  EU: 'EU 41',   CN: 'CN 260' },\n  'US 9':  { US: 'US 9',  UK: 'UK 8.5',  EU: 'EU 42.5', CN: 'CN 270' },\n  'US 10': { US: 'US 10', UK: 'UK 9.5',  EU: 'EU 44',   CN: 'CN 280' },\n  'US 11': { US: 'US 11', UK: 'UK 10.5', EU: 'EU 45',   CN: 'CN 290' },\n  'US 12': { US: 'US 12', UK: 'UK 11.5', EU: 'EU 46',   CN: 'CN 300' }\n};\n\nconst apparelSizes = {\n  'S':  { US: 'US S',  UK: 'UK 36', EU: 'EU 46', CN: 'CN 165/88A' },\n  'M':  { US: 'US M',  UK: 'UK 38', EU: 'EU 48', CN: 'CN 170/92A' },\n  'L':  { US: 'US L',  UK: 'UK 40', EU: 'EU 50', CN: 'CN 175/96A' },\n  'XL': { US: 'US XL', UK: 'UK 42', EU: 'EU 52', CN: 'CN 180/100A' }\n};\n\nconst selected = footwearSizes[baseSize] || apparelSizes[baseSize] || {\n  US: baseSize,\n  UK: baseSize,\n  EU: baseSize,\n  CN: baseSize\n};\n\nconst variants = [\n  {\n    option1: `${selected.US} / ${selected.UK} / ${selected.EU} / ${selected.CN}`,\n    price: price.toString()\n  }\n];\n\nreturn {\n  json: {\n    regionalSizes: selected,\n    variants: variants,\n    sizeGuideSummary: `US: ${selected.US} | UK: ${selected.UK} | EU: ${selected.EU} | CN: ${selected.CN}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        60
+      ],
+      "id": "code-sizing",
+      "name": "Branch 1: Sizing Engine"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert e-commerce copywriter. Write a clean, high-converting product description in clean HTML format based on these details:\n\nBrand: {{ $('Webhook').first().json.body.brand }}\nCategory: {{ $('Webhook').first().json.body.category }}\nRough Notes: {{ $('Webhook').first().json.body.roughDescription }}\n\nOutput ONLY valid HTML tags (do NOT wrap in ```html markdown blocks). Include:\n- <p> A compelling 2-sentence opening hook.\n- <h3>Key Features</h3> followed by a <ul> of 4 bullet points.\n- <h3>Materials & Build</h3>\n- <h3>Care Instructions</h3>"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        240
+      ],
+      "id": "gemini-description",
+      "name": "Branch 2: Description AI",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        400
+      ],
+      "id": "gemini-model-desc",
+      "name": "Google Gemini (Description)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a concise, punchy e-commerce product title (5 to 10 words maximum). Do NOT include quotes, markdown, or trademark symbols. Just the plain product title.\n\nBrand: {{ $('Webhook').first().json.body.brand }}\nCategory: {{ $('Webhook').first().json.body.category }}\nNotes: {{ $('Webhook').first().json.body.roughDescription }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        560
+      ],
+      "id": "gemini-title",
+      "name": "Branch 3A: Title AI",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        720
+      ],
+      "id": "gemini-model-title",
+      "name": "Google Gemini (Title)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// BRANCH 3B: DETERMINISTIC TRADEMARK INJECTOR\n// Rule: Always inject ™ next to the brand name in a fixed code step.\n\nconst webhookData = $('Webhook').first().json.body || {};\nconst brand = (webhookData.brand || '').trim();\n\nlet generatedTitle = ($input.first().json.text || '').replace(/[\"']/g, '').trim();\nlet finalTitle = '';\n\nif (brand) {\n  const regex = new RegExp(`\\\\b${brand}\\\\b`, 'i');\n  if (regex.test(generatedTitle)) {\n    finalTitle = generatedTitle.replace(regex, `${brand}™`);\n  } else {\n    finalTitle = `${brand}™ ${generatedTitle}`;\n  }\n} else {\n  finalTitle = generatedTitle;\n}\n\nreturn {\n  json: {\n    rawTitle: generatedTitle,\n    finalTitle: finalTitle\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        560
+      ],
+      "id": "code-trademark",
+      "name": "Branch 3B: Trademark Injector"
+    },
+    {
+      "parameters": {
+        "jsCode": "// BRANCH 4: DETERMINISTIC IMAGE SEQUENCER\n// Rule: Sort photos by user-assigned labels without guessing.\n\nconst inputData = $('Webhook').first().json.body || {};\nconst photos = (inputData.photos || []).filter(p => (p.url || p.base64 || '').trim().length > 0);\n\nconst priority = {\n  'hero': 1,\n  'side': 2,\n  'back': 3,\n  'detail': 4,\n  'size_tag': 5\n};\n\nconst sortedPhotos = [...photos].sort((a, b) => {\n  const pA = priority[a.label] || 99;\n  const pB = priority[b.label] || 99;\n  return pA - pB;\n});\n\nconst shopifyImages = sortedPhotos.map((photo, index) => ({\n  src: (photo.url || photo.base64).trim(),\n  position: index + 1\n}));\n\nreturn {\n  json: {\n    totalImages: shopifyImages.length,\n    heroImage: shopifyImages[0] ? shopifyImages[0].src : '',\n    shopifyImages: shopifyImages\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        880
+      ],
+      "id": "code-images",
+      "name": "Branch 4: Image Sequencer"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1040,
+        420
+      ],
+      "id": "merge-branches",
+      "name": "Merge All Branches"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ASSEMBLE COMPLETE SHOPIFY PRODUCT DATA\nconst webhookData = $('Webhook').first().json.body || {};\nconst sizingData = $('Branch 1: Sizing Engine').first().json;\nconst descData = $('Branch 2: Description AI').first().json;\nconst titleData = $('Branch 3B: Trademark Injector').first().json;\nconst imgData = $('Branch 4: Image Sequencer').first().json;\n\nconst generatedBodyHtml = `\n${descData.text || ''}\n<div style=\"margin-top: 20px; padding: 15px; background: #f4f6f8; border-radius: 8px; border-left: 4px solid #008060;\">\n  <h4 style=\"margin: 0 0 8px 0; color: #202223;\">Size Conversion Guide:</h4>\n  <p style=\"margin: 0; font-size: 14px;\"><strong>${sizingData.sizeGuideSummary || ''}</strong></p>\n</div>\n`.trim();\n\nconst finalTitle = (webhookData.customTitle || '').trim() || titleData.finalTitle || 'Automated Listing';\nconst fullBodyHtml = (webhookData.customBodyHtml || '').trim() || generatedBodyHtml;\n\nreturn {\n  json: {\n    title: finalTitle,\n    body_html: fullBodyHtml,\n    vendor: webhookData.brand || 'Generic',\n    product_type: webhookData.category || 'General',\n    variants: sizingData.variants || [],\n    shopifyImages: imgData.shopifyImages || []\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        420
+      ],
+      "id": "code-assembler",
+      "name": "Assemble Shopify Payload"
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "product",
+        "operation": "create",
+        "title": "={{ $('Assemble Shopify Payload').first().json.title }}",
+        "additionalFields": {
+          "body_html": "={{ $('Assemble Shopify Payload').first().json.body_html }}",
+          "images": [
+            {
+              "src": "={{ $('Branch 4: Image Sequencer').first().json.shopifyImages[0]?.src || '' }}"
+            },
+            {
+              "src": "={{ $('Branch 4: Image Sequencer').first().json.shopifyImages[1]?.src || '' }}"
+            },
+            {
+              "src": "={{ $('Branch 4: Image Sequencer').first().json.shopifyImages[2]?.src || '' }}"
+            }
+          ],
+          "product_type": "={{ $('Webhook').first().json.body.category }}",
+          "vendor": "={{ $('Webhook').first().json.body.brand }}"
+        }
+      },
+      "type": "n8n-nodes-base.shopify",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        420
+      ],
+      "id": "shopify-create-product",
+      "name": "Create a product"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        420
+      ],
+      "id": "respond-webhook",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          { "node": "Branch 1: Sizing Engine", "type": "main", "index": 0 },
+          { "node": "Branch 2: Description AI", "type": "main", "index": 0 },
+          { "node": "Branch 3A: Title AI", "type": "main", "index": 0 },
+          { "node": "Branch 4: Image Sequencer", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Google Gemini (Description)": {
+      "ai_languageModel": [
+        [
+          { "node": "Branch 2: Description AI", "type": "ai_languageModel", "index": 0 }
+        ]
+      ]
+    },
+    "Google Gemini (Title)": {
+      "ai_languageModel": [
+        [
+          { "node": "Branch 3A: Title AI", "type": "ai_languageModel", "index": 0 }
+        ]
+      ]
+    },
+    "Branch 3A: Title AI": {
+      "main": [
+        [
+          { "node": "Branch 3B: Trademark Injector", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Branch 1: Sizing Engine": {
+      "main": [
+        [
+          { "node": "Merge All Branches", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Branch 2: Description AI": {
+      "main": [
+        [
+          { "node": "Merge All Branches", "type": "main", "index": 1 }
+        ]
+      ]
+    },
+    "Branch 3B: Trademark Injector": {
+      "main": [
+        [
+          { "node": "Merge All Branches", "type": "main", "index": 2 }
+        ]
+      ]
+    },
+    "Branch 4: Image Sequencer": {
+      "main": [
+        [
+          { "node": "Merge All Branches", "type": "main", "index": 3 }
+        ]
+      ]
+    },
+    "Merge All Branches": {
+      "main": [
+        [
+          { "node": "Assemble Shopify Payload", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Assemble Shopify Payload": {
+      "main": [
+        [
+          { "node": "Create a product", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Create a product": {
+      "main": [
+        [
+          { "node": "Respond to Webhook", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
