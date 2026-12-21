@@ -1,37 +1,33 @@
 # Catalog Desk for Shopify
 
-A local web form connected to an n8n workflow that turns product photos and short notes into a live Shopify listing.
+Review a storefront preview from product photos, size, price, and notes. When the operator chooses to publish, an n8n workflow formats the sizes, orders the images, drafts the title and description, and creates the product in the configured Shopify store.
 
-## What It Does
+## Live demo
 
-1. Accepts brand name, category, base size, price, rough notes, and labeled photo URLs in `index.html`.
-2. Sends the payload to an n8n webhook (`POST /webhook/shopify-listing-v2`).
-3. Runs four parallel branches in n8n:
-   - Converts base sizes to US, UK, EU, and CN using a fixed lookup table.
-   - Generates a formatted HTML product description with Google Gemini.
-   - Generates a product title with Google Gemini and adds the trademark symbol next to the brand name in code.
-   - Orders product photos by label priority (Hero, Side, Back, Detail, Size Tag).
-4. Publishes the product to Shopify through the Shopify Admin API and returns the live product ID and generated copy to the page.
+No public publishing demo has been verified. The preview can be inspected locally without publishing.
 
-## Project Files
+## Tech stack
 
-- `index.html`: Local upload tool with live size conversion, photo ordering, storefront preview, and copy review.
-- `shopify_listing_cloud_workflow.json`: Importable n8n workflow with all four parallel branches and Shopify node configuration.
+HTML, CSS, JavaScript, n8n, Google Gemini, and the Shopify Admin API.
 
-## Setup
+## Getting started
 
-1. Create a Shopify development store and custom app with `read_products` and `write_products` scopes.
-2. Save your Shopify Access Token and Google Gemini API key inside n8n Credentials.
-3. Import `shopify_listing_cloud_workflow.json` into n8n, attach both credentials, and publish the workflow.
-4. Open `index.html` in a browser and confirm the webhook URL under Endpoint Settings matches your n8n webhook.
+```powershell
+git clone https://github.com/nomankhan0347893-web/Shoipfy-4u.git
+cd Shoipfy-4u
+Start-Process .\index.html
+```
 
-## Usage
+For a preview, enter sample product details and review them without pressing **Publish to Shopify**. No frontend build is required.
 
-1. Enter the brand name, category, price, base size, and rough product notes.
-2. Add direct image URLs and assign each photo a view label.
-3. Check the Storefront Preview tab if you want to inspect the layout first.
-4. Click Publish to Shopify. Once n8n responds, the live product link and generated copy appear on the page for review or manual edits.
+To connect your own development store:
 
-## Tech Stack
+1. Import [the cloud workflow](shopify_listing_cloud_workflow.json) into n8n. Configure Gemini credentials and connect a Shopify development store with an app allowed to read and write products.
+2. Review its webhook, size tables, image order, and product creation node. Restrict access to your webhook before connecting it to the page.
+3. Replace the bundled endpoint with your own n8n webhook under **Endpoint Settings**. This export is configured to create a product, not just a draft, when the request reaches Shopify. Use a development store and dummy catalog data while testing.
 
-HTML, CSS, JavaScript, n8n, Google Gemini API, and Shopify Admin API.
+## Configuration
+
+No local environment variables are required by the static frontend. Keep the Shopify Admin API token and Gemini key in n8n credentials, not in the HTML.
+
+[Apache 2.0 license](LICENSE)
