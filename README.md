@@ -4,7 +4,7 @@ Review a storefront preview from product photos, size, price, and notes. When th
 
 ## Live demo
 
-No public publishing demo has been verified. The preview can be inspected locally without publishing.
+[Open the demo listed on the portfolio](https://shoipfy4u.vercel.app).
 
 ## Tech stack
 
